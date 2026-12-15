@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FitHome & Tenis de Mesa - Fuerza en Casa</title>
+  <meta name="theme-color" content="#0a0f1d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+
+    <!-- Barra de Notificación Flotante (Toast) -->
+    <div id="toast" class="toast">Notificación</div>
+
+    <!-- Cabecera Superior -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-icon">🏓</div>
+        <div>
+          <h1 class="brand-title">FitHome & Tenis Mesa</h1>
+          <div class="brand-sub">1,67 m • Pérdida Grasa & Fuerza</div>
+        </div>
+      </div>
+      <div class="badge-tag">RIR 1-2</div>
+    </header>
+
+    <!-- PESTAÑA 1: PLAN SEMANAL -->
+    <main id="view-plan" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📅 Tu Calendario Semanal</div>
+          <span style="font-size: 0.75rem; color: var(--accent-light);">Semana en Curso</span>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
+          3 sesiones de fuerza (~40 min) y 4 días de tenis de mesa. Las sesiones A y B van en días alternos con el tenis; el sábado haz la fuerza por la mañana y juega ≥6 h después. Si tras la sesión A tienes las piernas muy cargadas, baja una serie antes de jugar.
+        </p>
+        <div id="weekSummary" class="week-summary"></div>
+        <div id="weekList" class="week-grid">
+          <!-- Generado dinámicamente -->
+        </div>
+      </div>
+
+      <div class="card" style="background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(6,182,212,0.05));">
+        <div class="card-header">
+          <div class="card-title">⚡ Regla de Oro Científica</div>
+        </div>
+        <p style="font-size: 0.82rem; line-height: 1.4; color: #e2e8f0;">
+          Para no perder masa muscular pesando 83 kg en déficit calórico, <strong>no necesitas levantar 100 kg en barra</strong>. Cada serie que hagas con tu peso corporal o mochila debe terminar cuando sientas que <strong>solo podrías hacer 1 o 2 repeticiones más</strong> (RIR 1-2).
+        </p>
+      </div>
+    
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔬 Qué dice la evidencia reciente</div></div>
+        <ul class="evidence">
+          <li><strong>Fuerza + dieta:</strong> añadir entrenamiento de fuerza a una dieta hipocalórica aumenta la pérdida de grasa y protege la masa magra (metaanálisis de 25 ensayos, BMJ Open Sport &amp; Exercise Medicine, 2025).</li>
+          <li><strong>Proteína:</strong> 1,6–2,2 g/kg al día, más cuanto mayor sea el déficit (metarregresión de Refalo y cols., 2025).</li>
+          <li><strong>Déficit moderado:</strong> hacia ~500 kcal/día de déficit el beneficio muscular del entrenamiento se reduce; por eso la app propone ~400 kcal (≈0,4 kg/semana).</li>
+          <li><strong>Dosis mínima eficaz:</strong> unas 4 series semanales por grupo ya dan resultados; 10-20 favorecen más el músculo. Lo decisivo es acercarte al fallo (RIR 0-2); con cargas bajas se obtienen adaptaciones similares si llegas cerca del límite.</li>
+          <li><strong>Tenis de mesa:</strong> las lesiones por sobreuso afectan sobre todo a hombro, zona lumbar y rodilla, y la fatiga y la falta de fuerza son factores de riesgo; por eso el plan incluye hombro posterior, core y pierna unilateral.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🏁 Sesiones recientes</div></div>
+        <div id="historyList"></div>
+      </div>
+
+    </main>
+
+    <!-- PESTAÑA 2: SESIÓN DE ENTRENAMIENTO ACTIVA -->
+    <main id="view-workout" class="tab-view active">
+      
+      <!-- Selector de Sesión -->
+      <div class="session-selector">
+        <button class="session-btn active" data-routine="A" onclick="setRoutine('A')">
+          Sesión A<br><small style="font-size: 0.65rem;">Empuje/Pecho</small>
+        </button>
+        <button class="session-btn" data-routine="B" onclick="setRoutine('B')">
+          Sesión B<br><small style="font-size: 0.65rem;">Tracción/Espalda</small>
+        </button>
+        <button class="session-btn" data-routine="C" onclick="setRoutine('C')">
+          Sesión C<br><small style="font-size: 0.65rem;">Hombro/Tenis</small>
+        </button>
+      </div>
+
+      <!-- Cabecera de la Sesión -->
+      <div class="card" style="padding: 12px 16px; margin-bottom: 12px;">
+        <h2 id="routineTitle" style="font-size: 1.05rem; color: #fff;">Sesión A</h2>
+        <div id="routineDesc" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Descripción</div>
+        <div id="elapsed" class="elapsed-chip">⏱ 0:00</div>
+      </div>
+
+      <details class="warmup">
+        <summary>🔥 Calentamiento (5 min)</summary>
+        <ul>
+          <li>Círculos de hombros y brazos: 20 repeticiones</li>
+          <li>Rotación torácica a cuatro apoyos: 8 por lado</li>
+          <li>Gato-camello: 8 repeticiones lentas</li>
+          <li>Sentadilla con el peso corporal: 10 lentas</li>
+          <li>Puente de glúteo: 10 repeticiones</li>
+          <li>1 serie ligera del primer ejercicio</li>
+        </ul>
+      </details>
+
+      <!-- Lista de Ejercicios de la Rutina -->
+      <div id="workoutExercises">
+        <!-- Renderizado desde app.js -->
+      </div>
+
+      <button class="btn btn-primary btn-finish" onclick="finishSession()">✔ Finalizar sesión y guardar</button>
+
+      <!-- Barra Flotante de Temporizador de Descanso -->
+      <div class="timer-bar">
+        <div>
+          <div class="timer-label">Cronómetro Descanso</div>
+          <div class="timer-display">
+            <span id="timerVal" class="timer-val">1:30</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);">seg</span>
+          </div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn btn-sm btn-secondary" onclick="resetTimer(60)">60s</button>
+          <button class="btn btn-sm btn-secondary" onclick="resetTimer(90)">90s</button>
+          <button class="btn btn-sm btn-secondary" onclick="resetTimer(120)">120s</button>
+          <button id="timerToggleBtn" class="btn btn-sm btn-primary" onclick="toggleTimer()">Iniciar</button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- PESTAÑA 3: BIBLIOTECA DE ESQUEMAS Y TÉCNICA -->
+    <main id="view-exercises" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📚 Dibujos Esquemáticos y Técnica</div>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">
+          Guía anatómica de ejecución con material casero (mesa, mochila, libros, toallas) para maximizar la tensión mecánica y cuidar tus articulaciones.
+        </p>
+      </div>
+
+      <div id="exerciseLibraryList">
+        <!-- Se llena con todos los esquemas vectoriales -->
+      </div>
+    </main>
+
+    <!-- PESTAÑA 4: PROGRESO (PESO, CINTURA, IMC) -->
+    <main id="view-progress" class="tab-view">
+      
+      <!-- Resumen de Métricas -->
+      <div class="metric-grid">
+        <div class="metric-card highlight">
+          <div class="metric-label">Peso Corporal</div>
+          <div class="metric-num"><span id="metricWeight">83.0</span> <span class="metric-unit">kg</span></div>
+        </div>
+        <div class="metric-card highlight">
+          <div class="metric-label">Perímetro Cintura</div>
+          <div class="metric-num"><span id="metricWaist">106.0</span> <span class="metric-unit">cm</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Índice Masa Corporal (IMC)</div>
+          <div class="metric-num" style="color: var(--cyan);"><span id="metricImc">29.8</span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Ratio Cintura/Altura</div>
+          <div class="metric-num"><span id="metricWhtr">0.63</span></div>
+          <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;">Meta: &lt; 0.50</div>
+        </div>
+      </div>
+
+            <!-- Objetivo -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎯 Objetivo</div>
+          <label class="goal-input">Meta <input type="number" id="goalWeight" class="form-input mini" step="0.5" inputmode="decimal" onchange="saveProfile()"> kg</label>
+        </div>
+        <div class="progress-bar-bg"><div id="goalBar" class="progress-bar-fill" style="width:0%"></div></div>
+        <p id="goalText" class="small-note" style="margin-top:10px"></p>
+        <p id="rateText" class="small-note"></p>
+      </div>
+
+      <!-- Gráfico de Evolución -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 Curva de Evolución</div>
+          <span style="font-size: 0.72rem; color: var(--text-muted);">Pérdida de Grasa</span>
+        </div>
+        <div id="chartBox" class="chart-box">
+          <!-- Gráfico SVG dibujado por app.js -->
+        </div>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">
+          * La combinación de <strong>peso bajando</strong> y <strong>cintura reduciéndose</strong> confirma que estás quemando grasa visceral y subcutánea reteniendo tu músculo.
+        </p>
+      </div>
+
+      <!-- Formulario para Añadir Medición -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">➕ Anotar Nuevo Control</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Peso (kg)</label>
+            <input type="number" id="newWeight" class="form-input" placeholder="82.5" step="0.1" inputmode="decimal">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cintura (cm)</label>
+            <input type="number" id="newWaist" class="form-input" placeholder="106.0" step="0.5" inputmode="decimal">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">Nota u observación (opcional)</label>
+          <input type="text" id="newNote" class="form-input" placeholder="Ej: Me he sentido con mucha energía en el entreno">
+        </div>
+        <button class="btn btn-primary" onclick="addMeasurement()">Guardar Medición</button>
+      </div>
+
+      <!-- Historial de Registros -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Historial de Registros</div>
+        </div>
+        <div id="measurementsHistory">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </div>
+
+    
+      <div class="card">
+        <div class="card-header"><div class="card-title">💾 Copia de seguridad</div></div>
+        <p class="small-note" style="margin-bottom:10px">Tus datos se guardan solo en este teléfono. Descarga una copia de vez en cuando.</p>
+        <div class="form-row">
+          <button class="btn btn-secondary" onclick="exportData()">Descargar copia</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">Restaurar</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden onchange="importData(this)">
+      </div>
+
+    </main>
+
+    <!-- PESTAÑA 5: NUTRICIÓN Y GUÍA DE PRESERVACIÓN -->
+    <main id="view-nutrition" class="tab-view">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🥩 Tu Objetivo de Proteína Diaria</div>
+          <span class="badge-tag">Anticatabólico</span>
+        </div>
+        <div style="text-align: center; padding: 12px 0;">
+          <div style="font-size: 2.2rem; font-weight: 800; color: var(--accent-light);" id="metricProtein">150g</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Objetivo diario (~1,8 g/kg) · rango recomendado: <span id="metricProteinRange"></span></div>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-main); line-height: 1.4;">
+          En déficit calórico con 4 días de tenis de mesa, si comes poca proteína, aumenta el riesgo de perder músculo junto con la grasa. Reparte esa cantidad en 3 o 4 tomas de 30-40g (huevos, pollo, atún, tofu, legumbres, requesón).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔥 Calorías y macros estimados</div></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="profAge">Edad</label>
+            <input type="number" id="profAge" class="form-input" placeholder="años" inputmode="numeric" onchange="saveProfile()"></div>
+          <div class="form-group"><label class="form-label" for="profActivity">Actividad</label>
+            <select id="profActivity" class="form-input" onchange="saveProfile()">
+              <option value="1.375">Ligera</option>
+              <option value="1.55">Moderada (tenis + fuerza)</option>
+              <option value="1.725">Alta</option>
+            </select></div>
+        </div>
+        <div id="nutritionCalc"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💧 Hidratación y Agilidad</div>
+        </div>
+        <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.4;">
+          El tenis de mesa exige reflejos neuromusculares ultra-rápidos. Estar deshidratado empeora el rendimiento y la concentración. Bebe al menos <strong>2,5 a 3 litros de agua al día</strong>, especialmente en los días de partido.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛡️ Protección del Manguito Rotador</div>
+        </div>
+        <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.4;">
+          Como juegas 4 días por semana, tu hombro dominante realiza miles de aceleraciones hacia dentro (rotación interna). Por eso la <strong>Sesión C</strong> incluye <em>Face pull casero con toalla</em> y retracción escapular, evitando tendinitis y manteniendo tus articulaciones blindadas.
+        </p>
+      </div>
+    </main>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (MÓVIL) -->
+    <nav class="bottom-bar">
+      <button class="nav-item" data-tab="plan">
+        <span class="nav-icon">📅</span>
+        <span>Plan</span>
+      </button>
+      <button class="nav-item active" data-tab="workout">
+        <span class="nav-icon">🏋️</span>
+        <span>Entrenar</span>
+      </button>
+      <button class="nav-item" data-tab="exercises">
+        <span class="nav-icon">📐</span>
+        <span>Técnica</span>
+      </button>
+      <button class="nav-item" data-tab="progress">
+        <span class="nav-icon">📊</span>
+        <span>Progreso</span>
+      </button>
+      <button class="nav-item" data-tab="nutrition">
+        <span class="nav-icon">🥗</span>
+        <span>Nutrición</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script src="figures.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
